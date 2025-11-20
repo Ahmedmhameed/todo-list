@@ -1,0 +1,107 @@
+* {
+  /* padding: 0;
+    margin: 0; */
+  /* box-sizing: border-box; */
+}
+body {
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+}
+.none {
+  display: none;
+}
+.contaner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: tomato;
+  height: 100vh;
+  width: 100%;
+}
+.title {
+  font-family: sans-serif;
+  color: white;
+}
+.add-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.add-box input {
+  border-radius: 10px 0px 0px 10px;
+  border: 0px;
+  padding: 10px 10px;
+  font-size: 16px;
+}
+.add-box input:focus {
+  outline: 0;
+}
+.add-box button {
+  padding: 10px 10px;
+  border-radius: 0px 10px 10px 0px;
+  font-size: 16px;
+  border: 0;
+  color: white;
+  background-color: rgb(221, 87, 87);
+}
+
+ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 20px 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+ul li {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 10px 0px;
+}
+ul li:hover {
+  background-color: rgb(255, 160, 71);
+}
+ul li p {
+  color: white;
+  font-size: 20px;
+  font-family: cursive;
+}
+
+ul li.done p {
+  text-decoration: line-through;
+}
+
+ul li .task-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+ul li .task-btn button {
+  border: 0;
+  outline: 0;
+  border-radius: 10px;
+  padding: 5px 10px;
+  color: white;
+  cursor: pointer;
+}
+
+ul li .task-btn button.btn-done {
+  background-color: rgb(40, 160, 60);
+}
+
+ul li .task-btn button.btn-undo {
+  background-color: rgb(239, 255, 22);
+}
+
+ul li .task-btn button.btn-delete {
+  background-color: rgb(160, 40, 56);
+}
