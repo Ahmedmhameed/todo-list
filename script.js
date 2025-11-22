@@ -1,76 +1,90 @@
+const toDoListKey = "myTasksList";
+let btnsNames = ["done", "undo", "delete"];
+let idCounter = Number(localStorage.getItem("idCounter")) || 0;
+let tasks = JSON.parse(localStorage.getItem(toDoListKey)) || [];
+
 const input = document.getElementById("task-input");
 const addBtn = document.getElementById("task-add-btn");
 const tasksList = document.getElementById("tasks-list");
-let tasks = [];
+const emptyMessage = document.getElementById("empty-message");
 
-tasks = JSON.parse(localStorage.getItem("myTasksList"));
-function updateStorge(params) {
-  localStorage.setItem("myTasksList", JSON.stringify(tasks));
+function updateStorage() {
+  localStorage.setItem("idCounter", idCounter);
+  localStorage.setItem(toDoListKey, JSON.stringify(tasks));
+  emptyMessage.style.display = tasks.length === 0 ? "block" : "none";
 }
-if (tasks == null) {
-  updateStorge();
-}
-let text = "";
-input.addEventListener("change", (e) => {
-  text = e.target.value;
-});
 
-function makeTask(task) {
+function createTaskElement(task) {
   const li = document.createElement("li");
+
   if (task.isDone) li.classList.add("done");
+
   const p = document.createElement("p");
   p.textContent = task.text;
+
   const taskbtnDiv = document.createElement("div");
   taskbtnDiv.classList.add("task-btn");
+  let btns = [];
 
-  const doneBtn = document.createElement("button");
-  doneBtn.classList.add("btn-done", task.isDone ? "none" : "t");
-  doneBtn.innerText = "Done";
+  btnsNames.forEach((btnName) => {
+    const btn = document.createElement("button");
+    btn.classList.add(`btn-${btnName}`);
+    if (
+      (btnName == "done" && task.isDone) ||
+      (btnName == "undo" && !task.isDone)
+    ) {
+      btn.classList.add("none");
+    }
+    btn.innerText = btnName.charAt(0).toUpperCase() + btnName.slice(1);
 
-  const undoBtn = document.createElement("button");
-  undoBtn.classList.add("btn-undo", !task.isDone ? "none" : "t");
-  undoBtn.innerText = "Undo";
-
-  const deleteBtn = document.createElement("button");
-  deleteBtn.classList.add("btn-delete");
-  deleteBtn.innerText = "Delete";
-
-  doneBtn.addEventListener("click", (e) => {
-    li.classList.add("done");
-    task.isDone = true;
-    doneBtn.classList.add("none");
-    undoBtn.classList.remove("none");
+    btn.name = btnName;
+    btn.dataset.id = task.id;
+    btns.push(btn);
+    taskbtnDiv.append(btn);
   });
-  undoBtn.addEventListener("click", (e) => {
-    task.isDone = false;
-    li.classList.remove("done");
-    undoBtn.classList.add("none");
-    doneBtn.classList.remove("none");
+
+  btns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      if (btn.name === "done") {
+        li.classList.add("done");
+
+        task.isDone = true;
+        btn.classList.add("none");
+        btns[1].classList.remove("none");
+      } else if (btn.name === "undo") {
+        li.classList.remove("done");
+
+        task.isDone = false;
+        btn.classList.add("none");
+        btns[0].classList.remove("none");
+      } else {
+        tasks = tasks.filter((pr) => pr.id !== Number(e.target.dataset.id));
+        li.remove();
+      }
+      updateStorage();
+    });
   });
-  deleteBtn.addEventListener("click", (e) => {
-    tasks = tasks.filter((pr) => pr.id !== task.id);
-    updateStorge();
-    li.remove();
-  });
-  taskbtnDiv.append(doneBtn, undoBtn, deleteBtn);
+
   li.append(p, taskbtnDiv);
-  tasksList.append(li);
+  tasksList.prepend(li);
 }
-
-addBtn.addEventListener("click", () => {
-  if (text.length != 0) {
-    const id = Math.random() * 100;
-    const task = { id, text, isDone: false };
-    tasks.push(task);
-    makeTask(task);
-    updateStorge();
-    text = "";
-    input.value = "";
-  }
+input.addEventListener("keyup", (e) => {
+  if (e.key === "Enter") addBtn.click();
 });
 
-if (window) {
-  tasks.forEach((task) => {
-    makeTask(task);
-  });
-}
+addBtn.addEventListener("click", () => {
+  let cleanText = input.value.trim();
+
+  if (!cleanText) {
+    return;
+  }
+  const task = { id: idCounter++, text: cleanText, isDone: false };
+  tasks.push(task);
+  createTaskElement(task);
+  updateStorage();
+  input.value = "";
+});
+
+tasks.forEach((task) => {
+  createTaskElement(task);
+});
